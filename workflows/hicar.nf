@@ -39,7 +39,7 @@ workflow HICAR {
     //
     if(!params.skip_fastqc){
         FASTQC(ch_samplesheet)
-        ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.map{ _meta, file -> file })
+        ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.map{ meta, file -> file })
     }
     //ch_samplesheet.view()
 
@@ -87,13 +87,13 @@ workflow HICAR {
     // SUBWORKFLOW: mapped reads -> valid pairs
     // NOTE: switch BWA_MEM.out.bam to SAMTOOLS_MERGE.out.bam once the samtools/bam_stat PR is merged
     //
-    def ch_chromsizes = PREPARE_GENOME.out.chrom_sizes.map { _meta, sizes -> sizes }
+    def ch_chromsizes = PREPARE_GENOME.out.chrom_sizes.map { meta, sizes -> sizes }
     PAIRTOOLS_PAIRE(
         BWA_MEM.out.bam,
         ch_chromsizes,
         PREPARE_GENOME.out.digest_genome
     )
-    ch_multiqc_files = ch_multiqc_files.mix(PAIRTOOLS_PAIRE.out.stat.map { _meta, stat -> stat })
+    ch_multiqc_files = ch_multiqc_files.mix(PAIRTOOLS_PAIRE.out.stat.map { meta, stat -> stat })
 
     //
     // SUBWORKFLOW: call ATAC peaks from the R2 ends
@@ -102,7 +102,7 @@ workflow HICAR {
         PAIRTOOLS_PAIRE.out.validpair,
         ch_chromsizes,
         PREPARE_GENOME.out.gsize,
-        PREPARE_GENOME.out.gtf.map { _meta, gtf -> gtf },
+        PREPARE_GENOME.out.gtf.map { meta, gtf -> gtf },
         params.method,
         params.anchor_peaks
     )
@@ -163,7 +163,7 @@ workflow HICAR {
             ]
         }
     )
-    emit:multiqc_report = MULTIQC.out.report.map { _meta, report -> [report] }.toList() // channel: /path/to/multiqc_report.html
+    emit:multiqc_report = MULTIQC.out.report.map { meta, report -> [report] }.toList() // channel: /path/to/multiqc_report.html
     versions       = ch_versions                 // channel: [ path(versions.yml) ]
 }
 
