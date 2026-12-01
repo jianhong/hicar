@@ -55,9 +55,9 @@ workflow ATAC_PEAK {
     } else {
         MACS2_CALLPEAK(MERGE_READS.out.bed.map { meta, bed -> [ meta, bed, [] ] }, macs_gsize)
         // -B makes two bedgraphs per group; keep the treatment pileup
-        ch_group_bdg  = MACS2_CALLPEAK.out.bdg.map { meta, bdgs ->
-            def files = [ bdgs ].flatten()
-            [ meta, files.find { f -> f.name.contains('treat_pileup') } ?: files[0] ]
+        ch_group_bdg  = MACS2_CALLPEAK.out.bdg
+            .transpose()
+            .filter{_meta, bdg -> bdg.name.endsWith('treat_pileup.bdg') }
         }
         ch_group_peak = MACS2_CALLPEAK.out.peak
         ch_all_peaks  = MACS2_CALLPEAK.out.peak.map { _meta, peak -> peak }.collect()
