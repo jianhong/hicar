@@ -50,24 +50,23 @@ workflow ATAC_PEAK {
             true
         )
         ch_group_bdg  = BEDTOOLS_GENOMECOV.out.genomecov
-        ch_group_peak = MERGE_READS.out.bed.combine(ch_anchor).map { meta, _bed, peak -> [ meta, peak ] }
+        ch_group_peak = MERGE_READS.out.bed.combine(ch_anchor).map { meta, bed, peak -> [ meta, peak ] }
         ch_all_peaks  = ch_anchor
     } else {
         MACS2_CALLPEAK(MERGE_READS.out.bed.map { meta, bed -> [ meta, bed, [] ] }, macs_gsize)
         // -B makes two bedgraphs per group; keep the treatment pileup
         ch_group_bdg  = MACS2_CALLPEAK.out.bdg
             .transpose()
-            .filter{_meta, bdg -> bdg.name.endsWith('treat_pileup.bdg') }
-        }
+            .filter{meta, bdg -> bdg.name.endsWith('treat_pileup.bdg') }
         ch_group_peak = MACS2_CALLPEAK.out.peak
-        ch_all_peaks  = MACS2_CALLPEAK.out.peak.map { _meta, peak -> peak }.collect()
+        ch_all_peaks  = MACS2_CALLPEAK.out.peak.map { meta, peak -> peak }.collect()
     }
 
     // 5. merge the peaks from all groups into one set
     MERGE_PEAK(ch_all_peaks)
 
     // 6. ATAC QC
-    ATACQC(ch_all_peaks, MERGE_READS.out.bed.map { _meta, bed -> bed }.collect(), gtf)
+    ATACQC(ch_all_peaks, MERGE_READS.out.bed.map { meta, bed -> bed }.collect(), gtf)
 
     // 7. one bigwig per group for genome browsers
     BEDFILES_SORT(ch_group_bdg, 'bedgraph')
