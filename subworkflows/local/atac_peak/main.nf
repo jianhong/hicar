@@ -32,7 +32,7 @@ workflow ATAC_PEAK {
     // 3. pool all samples of the same group
     //    v4 samplesheet has no "group" column yet, so fall back to the sample id
     def ch_read4merge = SHIFT_READS.out.bed
-        .map { meta, bed -> [ meta.group ?: meta.id, bed ] }
+        .map { meta, bed -> [ meta.id, bed ] }
         .groupTuple()
         .map { group, beds -> [ [ id: group ], beds ] }
     MERGE_READS(ch_read4merge)
