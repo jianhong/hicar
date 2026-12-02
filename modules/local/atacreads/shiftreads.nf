@@ -18,7 +18,7 @@ process SHIFT_READS {
     path "versions.yml"              , emit: versions, topic: versions
 
     script:
-    def prefix   = task.ext.prefix ? "${meta.id}${task.ext.prefix}" : "${meta.id}"
+    def prefix   = task.ext.prefix ?: "${meta.id}"
     def command  = do_shift ?
         'BEGIN {OFS="\t"};  /^[^#]/ { if (\$7 == "+") {\$5 = \$5 + 4} else if (\$7 == "-") {\$5 = \$5 - 5};  print \$4, \$5, \$5+1, "*", "0", \$7}' :
         'BEGIN {OFS="\t"};  /^[^#]/ { print \$4, \$5, \$5+1, "*", "0", \$7 }'
