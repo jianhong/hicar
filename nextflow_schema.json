@@ -222,9 +222,9 @@
                 "anchor_peaks": {
                     "type": "string",
                     "format": "file-path",
-                    "pattern": "^\\S+\\.(narrowPeak|broadPeak)$",
+                    "pattern": "^\\S+\\.(narrowPeak|broadPeak|bed)$",
                     "description": "Path to user-defined anchor peaks.",
-                    "help_text": "If provided, these peaks are used instead of calling ATAC peaks from R2 reads with MACS2. Can be a narrowPeak or broadPeak file.",
+                    "help_text": "If provided, these peaks are used instead of calling ATAC peaks from R2 reads with MACS2. Can be a narrowPeak, broadPeak or BED file.",
                     "fa_icon": "fab fa-think-peaks"
                 },
                 "shiftsize": {
