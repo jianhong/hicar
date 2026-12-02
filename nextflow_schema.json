@@ -214,6 +214,7 @@
                 "method": {
                     "type": "string",
                     "default": "HiCAR",
+                    "enum": ["HiCAR", "HiChIP", "ChIA-PET", "PLAC-Seq"],
                     "description": "Method used for the experiment.",
                     "help_text": "It can be HiCAR, HiChIP, ChIA-PET, PLAC-Seq. If it is not HiCAR, user may want to define the anchor peaks. Otherwise, the anchor peaks will be called by R2 reads.",
                     "fa_icon": "fas fa-atom"
