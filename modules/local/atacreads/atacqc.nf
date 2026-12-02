@@ -59,8 +59,7 @@ process ATACQC {
     gtf <- "$gtf"
 
     readsFiles <- dir(".", pattern) ## postfix from mergedreads.nf
-    peaksFiles <- dir(".", "narrowPeak|broadPeak") ## output from macs2
-
+    peaksFiles <- dir(".", "[.](narrowPeak|broadPeak|bed)\$") ## output from macs2, or user peaks
     names(readsFiles) <- sub(pattern, "", readsFiles)
     names(peaksFiles) <- sub("_peaks.*Peak", "", peaksFiles)
 
