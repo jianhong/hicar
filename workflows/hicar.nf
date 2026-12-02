@@ -87,11 +87,11 @@ workflow HICAR {
     // SUBWORKFLOW: mapped reads -> valid pairs
     // NOTE: switch BWA_MEM.out.bam to SAMTOOLS_MERGE.out.bam once the samtools/bam_stat PR is merged
     //
-    def ch_chromsizes = PREPARE_GENOME.out.chrom_sizes.map { meta, sizes -> sizes }
+    def ch_chromsizes = PREPARE_GENOME.out.chrom_sizes.map { meta, sizes -> sizes }.first()
     PAIRTOOLS_PAIRE(
         BWA_MEM.out.bam,
         ch_chromsizes,
-        PREPARE_GENOME.out.digest_genome
+        PREPARE_GENOME.out.digest_genome.first()
     )
     ch_multiqc_files = ch_multiqc_files.mix(PAIRTOOLS_PAIRE.out.stat.map { meta, stat -> stat })
 
@@ -102,7 +102,7 @@ workflow HICAR {
         PAIRTOOLS_PAIRE.out.validpair,
         ch_chromsizes,
         PREPARE_GENOME.out.gsize,
-        PREPARE_GENOME.out.gtf.map { meta, gtf -> gtf },
+        PREPARE_GENOME.out.gtf.map { meta, gtf -> gtf }.first(),
         params.method,
         params.anchor_peaks
     )
