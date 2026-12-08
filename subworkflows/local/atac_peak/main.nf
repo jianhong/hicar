@@ -33,7 +33,7 @@ workflow ATAC_PEAK {
     SHIFT_READS(PAIRTOOLS_SELECT_SHORT.out.unselected, do_shift)
 
     // 3. pool all samples of the same group
-    //    v4 samplesheet has no "group" column yet, so fall back to the sample id
+    // replicates share the same sample id, so group by meta.id.
     def ch_read4merge = SHIFT_READS.out.bed
         .map { meta, bed -> [ meta.id, bed ] }
         .groupTuple()
@@ -76,16 +76,6 @@ workflow ATAC_PEAK {
     UCSC_BEDCLIP(BEDFILES_SORT.out.sorted, chromsizes)
     UCSC_BEDGRAPHTOBIGWIG(UCSC_BEDCLIP.out.bedgraph, chromsizes)
 
-    emit:
-    peak        = ch_group_peak                  // channel: [ val(meta), path(peak) ]
-    mergedpeak  = MERGE_PEAK.out.peak            // channel: [ path(bed) ]
-    stats       = ATACQC.out.stats               // channel: [ path(csv) ]
-    reads       = MERGE_READS.out.bed            // channel: [ val(meta), path(bed.gz) ]  per group
-    samplereads = SHIFT_READS.out.bed            // channel: [ val(meta), path(bed.gz) ]  per sample
-    bws         = UCSC_BEDGRAPHTOBIGWIG.out.bigwig // channel: [ val(meta), path(bigwig) ]
-    sample_bws  = UCSC_BEDGRAPHTOBIGWIG_PER_SAMPLE.out.bigwig // channel: [ val(meta), path(bigwig) ]  per sample
-
-
     // 8. one bigwig of Tn5 insertion sites (shifted R2 ends) per sample
     BEDTOOLS_GENOMECOV_PER_SAMPLE(
         SHIFT_READS.out.bed.map { meta, bed -> [ meta, bed, 1 ] },
@@ -95,4 +85,13 @@ workflow ATAC_PEAK {
     )
     UCSC_BEDCLIP_PER_SAMPLE(BEDTOOLS_GENOMECOV_PER_SAMPLE.out.genomecov, chromsizes)
     UCSC_BEDGRAPHTOBIGWIG_PER_SAMPLE(UCSC_BEDCLIP_PER_SAMPLE.out.bedgraph, chromsizes)
+
+    emit:
+    peak        = ch_group_peak                                // channel: [ val(meta), path(peak) ]
+    mergedpeak  = MERGE_PEAK.out.peak                          // channel: [ path(bed) ]
+    stats       = ATACQC.out.stats                             // channel: [ path(csv) ]
+    reads       = MERGE_READS.out.bed                          // channel: [ val(meta), path(bed.gz) ]  per group
+    samplereads = SHIFT_READS.out.bed                          // channel: [ val(meta), path(bed.gz) ]  per sample
+    bws         = UCSC_BEDGRAPHTOBIGWIG.out.bigwig             // channel: [ val(meta), path(bigwig) ]  per group
+    sample_bws  = UCSC_BEDGRAPHTOBIGWIG_PER_SAMPLE.out.bigwig  // channel: [ val(meta), path(bigwig) ]  per sample
 }
