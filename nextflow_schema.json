@@ -211,6 +211,16 @@
             "fa_icon": "fas fa-mountain",
             "description": "Options for calling ATAC peaks from the R2 reads.",
             "properties": {
+                "min_mapq": {
+                    "type": "integer",
+                    "default": 10,
+                    "description": "Minimum mapping quality for pairtools parse."
+                },
+                "max_molecule_size": {
+                    "type": "integer",
+                    "default": 2000,
+                    "description": "Maximum molecule size for pairtools parse."
+                },
                 "method": {
                     "type": "string",
                     "default": "HiCAR",
