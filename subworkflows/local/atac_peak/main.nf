@@ -1,16 +1,19 @@
 //
 // Call ATAC peaks from the R2 ends of the valid pairs
 //
-include { PAIRTOOLS_SELECT as PAIRTOOLS_SELECT_SHORT } from '../../../modules/nf-core/pairtools/select/main'
-include { SHIFT_READS                                } from '../../../modules/local/atacreads/shiftreads'
-include { MERGE_READS                                } from '../../../modules/local/atacreads/mergereads'
-include { MACS2_CALLPEAK                             } from '../../../modules/nf-core/macs2/callpeak/main'
-include { BEDTOOLS_GENOMECOV                         } from '../../../modules/nf-core/bedtools/genomecov/main'
-include { MERGE_PEAK                                 } from '../../../modules/local/atacreads/mergepeak'
-include { ATACQC                                     } from '../../../modules/local/atacreads/atacqc'
-include { BEDFILES_SORT                              } from '../../../modules/local/atacreads/bedsort'
-include { UCSC_BEDCLIP                               } from '../../../modules/nf-core/ucsc/bedclip/main'
-include { UCSC_BEDGRAPHTOBIGWIG                      } from '../../../modules/nf-core/ucsc/bedgraphtobigwig/main'
+include { PAIRTOOLS_SELECT as PAIRTOOLS_SELECT_SHORT                } from '../../../modules/nf-core/pairtools/select/main'
+include { SHIFT_READS                                               } from '../../../modules/local/atacreads/shiftreads'
+include { MERGE_READS                                               } from '../../../modules/local/atacreads/mergereads'
+include { MACS2_CALLPEAK                                            } from '../../../modules/nf-core/macs2/callpeak/main'
+include { BEDTOOLS_GENOMECOV                                        } from '../../../modules/nf-core/bedtools/genomecov/main'
+include { MERGE_PEAK                                                } from '../../../modules/local/atacreads/mergepeak'
+include { ATACQC                                                    } from '../../../modules/local/atacreads/atacqc'
+include { BEDFILES_SORT                                             } from '../../../modules/local/atacreads/bedsort'
+include { UCSC_BEDCLIP                                              } from '../../../modules/nf-core/ucsc/bedclip/main'
+include { UCSC_BEDGRAPHTOBIGWIG                                     } from '../../../modules/nf-core/ucsc/bedgraphtobigwig/main'
+include { BEDTOOLS_GENOMECOV as BEDTOOLS_GENOMECOV_PER_SAMPLE       } from '../../../modules/nf-core/bedtools/genomecov/main'
+include { UCSC_BEDCLIP as UCSC_BEDCLIP_PER_SAMPLE                   } from '../../../modules/nf-core/ucsc/bedclip/main'
+include { UCSC_BEDGRAPHTOBIGWIG as UCSC_BEDGRAPHTOBIGWIG_PER_SAMPLE } from '../../../modules/nf-core/ucsc/bedgraphtobigwig/main'
 
 workflow ATAC_PEAK {
     take:
@@ -80,4 +83,16 @@ workflow ATAC_PEAK {
     reads       = MERGE_READS.out.bed            // channel: [ val(meta), path(bed.gz) ]  per group
     samplereads = SHIFT_READS.out.bed            // channel: [ val(meta), path(bed.gz) ]  per sample
     bws         = UCSC_BEDGRAPHTOBIGWIG.out.bigwig // channel: [ val(meta), path(bigwig) ]
+    sample_bws  = UCSC_BEDGRAPHTOBIGWIG_PER_SAMPLE.out.bigwig // channel: [ val(meta), path(bigwig) ]  per sample
+
+
+    // 8. one bigwig of Tn5 insertion sites (shifted R2 ends) per sample
+    BEDTOOLS_GENOMECOV_PER_SAMPLE(
+        SHIFT_READS.out.bed.map { meta, bed -> [ meta, bed, 1 ] },
+        chromsizes,
+        'bedgraph',
+        true
+    )
+    UCSC_BEDCLIP_PER_SAMPLE(BEDTOOLS_GENOMECOV_PER_SAMPLE.out.genomecov, chromsizes)
+    UCSC_BEDGRAPHTOBIGWIG_PER_SAMPLE(UCSC_BEDCLIP_PER_SAMPLE.out.bedgraph, chromsizes)
 }
