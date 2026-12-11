@@ -13,6 +13,12 @@ include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pi
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_hicar_pipeline'
 
+//nf-core and local subworkflows
+include { BAM_STAT        } from '../subworkflows/local/bam_stat'
+
+//MODULE: Installed directly from nf-core/modules
+include { SAMTOOLS_MERGE              } from '../modules/nf-core/samtools/merge/main'
+
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     RUN MAIN WORKFLOW
@@ -80,6 +86,32 @@ workflow HICAR {
         PREPARE_GENOME.out.fasta,
         false
     )
+
+    //
+    // Pool the technique replicates
+    //
+    BWA_MEM.out.bam
+                .map{
+                    meta, bam ->
+                        meta.techniquereplicate = null
+                        def new_meta = meta.clone()
+                        new_meta.id = meta.id + "_REP" + meta.replicate
+                        [new_meta.id, meta, bam]
+                }
+                .groupTuple(by: [0]) //merge technique replicates to one list
+                .map{ group_id, metas, bams ->
+                    def new_meta = metas[0].clone() //remove duplicate meta data
+                    new_meta.uniq_id = new_meta.id + "_REP" + new_meta.replicate
+                    [new_meta, bams, []]
+                }
+                .set{ mapped_bam }
+
+    //.first() converts fa_fai to a value channel so it can be reused
+    SAMTOOLS_MERGE(mapped_bam, PREPARE_GENOME.out.fa_fai.map { meta, fasta, fai -> [meta, fasta, fai, []] }.first(), "") 
+
+    BAM_STAT(SAMTOOLS_MERGE.out.bam, PREPARE_GENOME.out.fa_fai.first(), PREPARE_GENOME.out.digest_genome)
+    
+    
 
     //
     // Collate and save software versions
