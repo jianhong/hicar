@@ -93,20 +93,24 @@ workflow HICAR {
     BWA_MEM.out.bam
                 .map{
                     meta, bam ->
+                        meta.techniquereplicate = null
                         def new_meta = meta.clone()
-                        if (new_meta.replicate == null) {
-                            new_meta.replicate = 1
-                            meta.replicate = 1
-                        }
-                        new_meta.id = new_meta.id + "_REP" + new_meta.replicate
+                        new_meta.id = meta.id + "_REP" + meta.replicate
                         [new_meta.id, meta, bam]
                 }
-                .groupTuple(by: [0])
-                .map{[it[1][0], it[2], []]}
+                .groupTuple(by: [0]) //merge technique replicates to one list
+                .map{ group_id, metas, bams ->
+                    def new_meta = metas[0].clone() //remove duplicate meta data
+                    new_meta.uniq_id = new_meta.id + "_REP" + new_meta.replicate
+                    [new_meta, bams, []]
+                }
                 .set{ mapped_bam }
 
-    SAMTOOLS_MERGE( mapped_bam, PREPARE_GENOME.out.fa_fai.map {meta, fa, fai -> [meta, fa, fai, []]}, '')
+    //.first() converts fa_fai to a value channel so it can be reused
+    SAMTOOLS_MERGE(mapped_bam, PREPARE_GENOME.out.fa_fai.map { meta, fasta, fai -> [meta, fasta, fai, []] }.first(), "") 
 
+    BAM_STAT(SAMTOOLS_MERGE.out.bam, PREPARE_GENOME.out.fa_fai.first(), PREPARE_GENOME.out.digest_genome)
+    
     
 
     //

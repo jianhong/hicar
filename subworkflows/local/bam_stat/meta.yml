@@ -16,29 +16,59 @@ components:
   - samtools/flagstat
 ## TODO nf-core: List all of the channels used as input with a description and their structure
 input:
-  - ch_bam:
+  - bam_ch:
       type: file
       description: |
         The input channel containing the BAM/CRAM/SAM files
         Structure: [ val(meta), path(bam) ]
       pattern: "*.{bam/cram/sam}"
+  - fasta_fai_ch:
+      type: file
+      description: |
+        The input channel containing the reference fasta and fai index files
+        Structure: [ val(meta), path(fasta), path(fai) ]
+  - bed_ch:
+      type: file
+      description: |
+        The input channel containing the gene bed file
+        Structure: [ path(bed) ]
 ## TODO nf-core: List all of the channels used as output with a descriptions and their structure
 output:
+  - sorted_bam:
+      type: file
+      description: |
+        Channel containing the sorted bam files
+        Structure: [ val(meta), path(bam) ]
+  - bam_index:
+      type: file
+      description: |
+        Channel containing the indexes for the sorted bam
+        Structure: [ val(meta), path(bai) ]
+  - sorted_bam_index:
+      type: file
+      description: |
+        Merged channel containing both the sorted bam and their indexes
+        Structure: [ val(meta), path(bam), path(bai) ]
   - stats:
       type: file
       description: |
         Channel containing detailed statistics (read counts, mapping quality, insert sizes, error rates, etc).
-        Structure: [ val(meta), path(bam) ]
+        Structure: [ val(meta), path(stats) ]
   - flagstat:
       type: file
       description: |
         Channel containing simple summary stats (total reads, mapped, properly paired, duplicates, etc).
-        Structure: [ val(meta), path(bam) ]
+        Structure: [ val(meta), path(flagstat) ]
+  - depth_tsv:
+      type: file
+      description: |
+        Channel containing per-position read depth for each sample (chromosome, position, depth)       
+        Structure: [ val(meta), path(tsv) ]
   - idxstats:
       type: file
       description: |
         Channel reporting the number of reads aligned to each reference sequence
-        Structure: [ val(meta), path(bam) ]
+        Structure: [ val(meta), path(idxstats) ]
 
 
 authors:

@@ -96,6 +96,11 @@ output:
       description: |
         Channel containing the genome fasta index file
         Structure: [ val(meta), path(fai) ]
+  - fa_fai:
+      type: file
+      description: |
+        Channel containing the genome fasta file and genome fasta index file
+        Structure: [ val(meta), path(fasta), path(fai) ]
   - gtf:
       type: file
       description: |
