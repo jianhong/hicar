@@ -109,11 +109,11 @@ workflow HICAR {
                 .set{ mapped_bam }
 
     //.first() converts fa_fai to a value channel so it can be reused
-    SAMTOOLS_MERGE(mapped_bam, PREPARE_GENOME.out.fa_fai.map { meta, fasta, fai -> [meta, fasta, fai, []] }.first(), "") 
+    SAMTOOLS_MERGE(mapped_bam, PREPARE_GENOME.out.fa_fai.map { meta, fasta, fai -> [meta, fasta, fai, []] }.first(), "")
 
-    BAM_STAT(SAMTOOLS_MERGE.out.bam, PREPARE_GENOME.out.fa_fai.first(), PREPARE_GENOME.out.digest_genome)
-    
-    
+    BAM_STAT(SAMTOOLS_MERGE.out.bam, PREPARE_GENOME.out.fa_fai.first(), PREPARE_GENOME.out.digest_genome.first())
+
+
     // SUBWORKFLOW: mapped reads -> valid pairs
     // NOTE: switch BWA_MEM.out.bam to SAMTOOLS_MERGE.out.bam once the samtools/bam_stat PR is merged
     //
