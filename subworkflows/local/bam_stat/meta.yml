@@ -62,14 +62,13 @@ output:
   - depth_tsv:
       type: file
       description: |
-        Channel containing per-position read depth for each sample (chromosome, position, depth)       
+        Channel containing per-position read depth for each sample (chromosome, position, depth)
         Structure: [ val(meta), path(tsv) ]
   - idxstats:
       type: file
       description: |
         Channel reporting the number of reads aligned to each reference sequence
         Structure: [ val(meta), path(idxstats) ]
-
 
 authors:
   - "@Anson-Zhu"

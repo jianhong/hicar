@@ -23,11 +23,11 @@ workflow BAM_STAT {
 
     SAMTOOLS_STATS(sorted_bam_index, fasta_fai_ch)
     SAMTOOLS_FLAGSTAT(sorted_bam_index)
-    SAMTOOLS_DEPTH(sorted_bam_index.combine(bed_ch.first()), fasta_fai_ch)
+    SAMTOOLS_DEPTH(sorted_bam_index.combine(bed_ch), fasta_fai_ch)
     SAMTOOLS_IDXSTATS(sorted_bam_index)
 
 
-   
+
 
     emit:
     sorted_bam = SAMTOOLS_SORT.out.bam
